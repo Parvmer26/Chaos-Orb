@@ -75,12 +75,12 @@ export default function GameOver({ score, highScore, coinsEarned, onNavigate, on
           p.life = 1;
         }
         ctx.save();
-        ctx.globalAlpha = p.life * 0.8;
+        ctx.globalAlpha = Math.max(0, p.life * 0.8);
         ctx.shadowColor = p.color;
         ctx.shadowBlur = 8;
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, Math.max(0.1, p.r * p.life), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });

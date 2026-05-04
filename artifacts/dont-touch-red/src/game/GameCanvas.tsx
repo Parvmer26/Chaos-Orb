@@ -339,17 +339,19 @@ export default function GameCanvas({ onDeath }: GameCanvasProps) {
           ctx.shadowBlur = 20 + Math.sin(e.pulsePhase) * 8;
           ctx.globalAlpha = e.opacity;
 
+          const eGradR = Math.max(0.1, e.radius * pulse);
           const gradient = ctx.createRadialGradient(
             e.x - e.radius * 0.3, e.y - e.radius * 0.3, 0,
-            e.x, e.y, e.radius * pulse
+            e.x, e.y, eGradR
           );
           gradient.addColorStop(0, color + "ff");
           gradient.addColorStop(0.6, color + "88");
           gradient.addColorStop(1, color + "22");
 
+          const eRadius = Math.max(0.1, e.radius * pulse);
           ctx.fillStyle = gradient;
           ctx.beginPath();
-          ctx.arc(e.x, e.y, e.radius * pulse, 0, Math.PI * 2);
+          ctx.arc(e.x, e.y, eRadius, 0, Math.PI * 2);
           ctx.fill();
 
           // Danger ring for danger color
@@ -358,7 +360,7 @@ export default function GameCanvas({ onDeath }: GameCanvasProps) {
             ctx.lineWidth = 2;
             ctx.globalAlpha = 0.5 + Math.sin(t * 8) * 0.3;
             ctx.beginPath();
-            ctx.arc(e.x, e.y, e.radius * pulse + 6, 0, Math.PI * 2);
+            ctx.arc(e.x, e.y, eRadius + 6, 0, Math.PI * 2);
             ctx.stroke();
           }
           ctx.restore();
@@ -424,7 +426,7 @@ export default function GameCanvas({ onDeath }: GameCanvasProps) {
           ctx.shadowBlur = 8;
           ctx.fillStyle = trailColor;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, playerRadius * 0.6 * p.alpha, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, Math.max(0.1, playerRadius * 0.6 * p.alpha), 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         });
@@ -441,21 +443,22 @@ export default function GameCanvas({ onDeath }: GameCanvasProps) {
 
           const grad = ctx.createRadialGradient(
             x - playerRadius * 0.3, y - playerRadius * 0.3, 0,
-            x, y, playerRadius * pulseFactor
+            x, y, Math.max(0.1, playerRadius * pulseFactor)
           );
           grad.addColorStop(0, "#ffffff");
           grad.addColorStop(0.4, skin.color);
           grad.addColorStop(1, skin.glow + "44");
 
+          const pRadius = Math.max(0.1, playerRadius * pulseFactor);
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(x, y, playerRadius * pulseFactor, 0, Math.PI * 2);
+          ctx.arc(x, y, pRadius, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.strokeStyle = "#ffffff88";
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.arc(x, y, playerRadius * pulseFactor, 0, Math.PI * 2);
+          ctx.arc(x, y, pRadius, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         };
@@ -470,7 +473,7 @@ export default function GameCanvas({ onDeath }: GameCanvasProps) {
       }
 
       // Update particles
-      particlesRef.current = particlesRef.current.filter((p) => p.life > 0.01);
+      particlesRef.current = particlesRef.current.filter((p) => p.life > 0.02);
       particlesRef.current.forEach((p) => {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
@@ -478,13 +481,14 @@ export default function GameCanvas({ onDeath }: GameCanvasProps) {
         p.vx *= 0.97;
         p.life -= 0.02 * dt;
 
+        const pr = Math.max(0.1, p.radius * p.life);
         ctx.save();
-        ctx.globalAlpha = p.life;
+        ctx.globalAlpha = Math.max(0, p.life);
         ctx.shadowColor = p.color;
         ctx.shadowBlur = 6;
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius * p.life, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, pr, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
